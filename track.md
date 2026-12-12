@@ -27,6 +27,7 @@ Status key: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] METAR / TAF tabs inside one popup
 - [x] Wide popup with card-style decoded message and original-message card
 - [x] Map mode switch: temperature badges or precipitation pills
+- [x] Visibility / fog mode (third mode): parsed prevailing visibility, fog colour bands, below-5-km count; SIGMET polygon layer (`sigmet.py`, India-window filtered); aircraft AMDAR layer (`aircraft.py` + `dump_obs aircft` mode; NCEP feed has no South-Asia reports yet, reports kept worldwide)
 - [x] Hide-inactive-stations toggle (179 → 105 when enabled)
 - [x] Verified in headless Chrome (map, rain mode, TAF tab, toggle count, card layout)
 

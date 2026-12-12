@@ -10,8 +10,10 @@ locally, in the Docker image and on a static host with no code changes.
 | `obsproc.py` | Shared helpers: list/download the newest GFS obsproc BUFR cycle on NOMADS |
 | `raob.py` | Decodes `gfs.t*z.adpupa…` into Indian radiosonde profiles (`data/adpupa.json`), falling back to earlier cycles when the newest has no Indian ascent |
 | `gpsipw.py` | Decodes `gfs.t*z.gpsipw…nr` into Indian GPS precipitable-water sites (`data/gpsipw.json`) |
+| `aircraft.py` | Decodes `gfs.t*z.aircft…nr` into aircraft wind/temperature reports (`data/aircraft.json`). Note: this NCEP feed carried no South-Asia AMDAR in the cycles checked, so reports are kept worldwide rather than boxed to India (see the module docstring) |
+| `sigmet.py` | Pulls active international SIGMET polygons from aviationweather.gov and keeps those overlapping the India window (`data/sigmet.json`) |
 | `dump_satwnd.f` | Fortran decoder (NCEPLIBS-bufr) used by `satwnd.py` |
-| `dump_obs.f` | Fortran decoder (`adpupa`/`gpsipw` modes) used by `raob.py` / `gpsipw.py` |
+| `dump_obs.f` | Fortran decoder (`adpupa`/`gpsipw`/`aircft` modes) used by `raob.py` / `gpsipw.py` / `aircraft.py` |
 | `regen_fallback.py` | Refreshes the `FALLBACK_STATIONS` snapshot embedded in `index.html` from `data/metar.json` (for `file://` use) |
 | `build_site.py` | Assembles the static deployable site (`dist/`: `index.html` + `data/`) |
 | `build_bufr.ps1` / `build_bufr.sh` | Build NCEPLIBS-bufr + the decoders (Windows / Linux) |
@@ -31,9 +33,9 @@ python server.py
 # http://127.0.0.1:8000/
 ```
 
-`server.py` refreshes METAR every 10 min, satwnd every 15 min and the obsproc
-feeds (adpupa + gpsipw) hourly in a background thread.
-Status is available at `/status.json`.
+`server.py` refreshes METAR every 10 min, satwnd every 15 min, the obsproc
+feeds (adpupa + gpsipw + aircft) hourly, and SIGMETs every 10 min in a
+background thread. Status is available at `/status.json`.
 
 ## Deployment
 

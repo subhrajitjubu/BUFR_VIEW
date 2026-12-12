@@ -4,7 +4,7 @@ The important split: **decoding is build time, serving is static**.
 
 | Stage | Needs | Produces |
 |---|---|---|
-| Refresh (METAR/TAF, satwnd, adpupa, gpsipw) | Python 3 + compiled BUFR decoders | `data/*.json`, `data/*.geojson` |
+| Refresh (METAR/TAF, satwnd, adpupa, gpsipw, aircft, SIGMET) | Python 3 + compiled BUFR decoders | `data/*.json`, `data/*.geojson` |
 | Assemble | Python 3 | `dist/` (`index.html` + `data/`) |
 | Live host | a static file server, or Python for `server.py` | the map |
 

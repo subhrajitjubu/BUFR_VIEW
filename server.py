@@ -1,9 +1,11 @@
 """Local dashboard server: serves the map and refreshes METAR, satellite winds,
-radiosondes (adpupa) and GPS precipitable water (gpsipw).
+radiosondes (adpupa), GPS precipitable water (gpsipw), aircraft reports
+(aircft) and SIGMETs.
 
 Run:  python server.py          (default http://127.0.0.1:8000/)
 Env:  HOST=127.0.0.1 (use 0.0.0.0 in a container), PORT=8000,
-      METAR_INTERVAL=600, SATWND_INTERVAL=900, OBS_INTERVAL=3600
+      METAR_INTERVAL=600, SATWND_INTERVAL=900, OBS_INTERVAL=3600,
+      SIGMET_INTERVAL=600
 """
 
 import inspect
@@ -20,22 +22,27 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 
+import aircraft  # noqa: E402
 import fetch_metar  # noqa: E402
 import gpsipw  # noqa: E402
 import raob  # noqa: E402
 import satwnd  # noqa: E402
+import sigmet  # noqa: E402
 
 HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8000"))
 METAR_INTERVAL = int(os.environ.get("METAR_INTERVAL", "600"))
 SATWND_INTERVAL = int(os.environ.get("SATWND_INTERVAL", "900"))
 OBS_INTERVAL = int(os.environ.get("OBS_INTERVAL", "3600"))
+SIGMET_INTERVAL = int(os.environ.get("SIGMET_INTERVAL", "600"))
 
 status = {
     "metar": {"at": None, "message": "pending"},
     "satwnd": {"at": None, "message": "pending"},
     "adpupa": {"at": None, "message": "pending"},
     "gpsipw": {"at": None, "message": "pending"},
+    "aircraft": {"at": None, "message": "pending"},
+    "sigmet": {"at": None, "message": "pending"},
 }
 status_lock = threading.Lock()
 
@@ -66,6 +73,8 @@ def refresher():
         ("satwnd", satwnd.update, SATWND_INTERVAL),
         ("adpupa", raob.update, OBS_INTERVAL),
         ("gpsipw", gpsipw.update, OBS_INTERVAL),
+        ("aircraft", aircraft.update, OBS_INTERVAL),
+        ("sigmet", sigmet.update, SIGMET_INTERVAL),
     ]
     last = {name: 0.0 for name, func, interval in jobs}
     # One thread per due job, guarded so a job never runs twice concurrently
