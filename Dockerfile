@@ -21,7 +21,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     HOST=0.0.0.0 \
     PORT=8000
 
-RUN apt-get update && apt-get install -y --no-install-recommends python3 \
+RUN apt-get update && apt-get install -y --no-install-recommends python3 libgfortran5 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -29,6 +29,10 @@ COPY . .
 COPY --from=build /src/pipeline/bin ./pipeline/bin
 COPY --from=build /src/pipeline/share ./pipeline/share
 RUN rm -f pipeline/bin/*.exe
+
+# Fail the image build (not the first refresh) if a decoder library is missing.
+RUN ! ldd pipeline/bin/dump_obs | grep -q "not found" \
+    && ! ldd pipeline/bin/dump_satwnd | grep -q "not found"
 
 EXPOSE 8000
 

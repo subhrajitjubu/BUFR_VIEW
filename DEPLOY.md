@@ -28,8 +28,10 @@ python -m http.server -d dist 8002   # static preview, no refresh
 | **nginx / S3 / any static host** | static files | never | external: Actions or cron + `rsync` |
 
 Render is the closest fit to what already exists: it builds this Dockerfile, and
-the running service is Python + compiled binaries. Vercel cannot run the refresh
-loop or the decoders, so it needs a separate worker (GitHub Actions is enough).
+the running service is Python + compiled binaries (plus the libgfortran runtime
+the decoders link against; the image checks for it during the build). Vercel
+cannot run the refresh loop or the decoders, so it needs a separate worker
+(GitHub Actions is enough).
 
 ## Option A — GitHub Pages (no server to run)
 
@@ -120,8 +122,11 @@ plus `no-store` for `/data/*`.
 ## Option D — Docker on a VPS (no compiler in the running container)
 
 The Dockerfile is multi-stage. Stage 1 installs gfortran/cmake and compiles the
-decoders; stage 2 is Ubuntu + Python and only ever contains the compiled
-binaries. On the server you need Docker, nothing else:
+decoders; stage 2 is Ubuntu + Python + libgfortran5 (the decoders dynamically
+link the Fortran runtime) and contains only the compiled binaries. The image
+build fails on an `ldd` check if a decoder library is missing, so a broken
+runtime is caught at build time instead of your first refresh. On the server you
+need Docker, nothing else:
 
 ```bash
 git clone <your repo> metar && cd metar
