@@ -1,0 +1,33 @@
+name: Refresh data
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y gfortran cmake
+      - name: Build BUFR decoders
+        run: bash pipeline/build_bufr.sh
+      - name: Refresh data files
+        run: |
+          python3 pipeline/fetch_metar.py
+          python3 pipeline/satwnd.py
+          python3 pipeline/raob.py
+          python3 pipeline/gpsipw.py
+          python3 pipeline/regen_fallback.py
+      - name: Commit refreshed data
+        run: |
+          git config user.name "live-bot"
+          git config user.email "live-bot@example.com"
+          git add data/ index.html
+          git commit -m "data: refresh" || true
+          git push

@@ -1,0 +1,52 @@
+# Track — metar_html
+
+Status key: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
+
+## Phase 0 — Setup
+- [x] Create `metar_html/` working folder
+- [x] Create `journey.md` (narrative log)
+- [x] Create `track.md` (this checklist)
+
+## Phase 1 — Station inventory (India)
+- [x] Define inclusion rule for "Indian station" (ICAO VA/VE/VI/VO)
+- [x] Identify authoritative source (`stations.cache.json`, `country = IN`)
+- [x] Pull catalogue: 9,968 records → 179 Indian stations
+- [x] Validate flags against live bulk METAR/TAF queries
+- [x] Count: 152 METAR, 157 TAF, 132 both
+- [x] Save inventory → `stations_india.csv`, `stations_india.json`, `stations_india.md`
+- [x] Record caveats (legacy codes, stale TAFs, name typos)
+
+## Phase 2 — Decoders
+- [x] METAR decode: wind, gusts, variability, RVR, visibility, weather, clouds, temp/dewpoint, QNH, trend, remarks
+- [x] TAF decode: header + initial / FM / BECMG / TEMPO / PROB30-40 groups
+- [x] Raw message available behind a toggle in the popup
+
+## Phase 3 — HTML map
+- [x] Data embedded so the page opens from `file://`
+- [x] Plot all 179 stations, no region/status filters
+- [x] METAR / TAF tabs inside one popup
+- [x] Wide popup with card-style decoded message and original-message card
+- [x] Map mode switch: temperature badges or precipitation pills
+- [x] Hide-inactive-stations toggle (179 → 105 when enabled)
+- [x] Verified in headless Chrome (map, rain mode, TAF tab, toggle count, card layout)
+
+## Phase 4 — Wrap-up
+- [x] Update `journey.md` with inventory findings
+- [x] Update `journey.md` with map decisions
+- [x] Publish deliverables list
+
+## Phase 5 — Live dashboard
+- [x] Same-origin data files (`data/metar.json`, `data/satwnd.geojson`)
+- [x] Local server with background refresh (METAR 10 min, satwnd 15 min)
+- [x] satwnd BUFR pipeline: find latest on NOMADS, decode, GeoJSON
+- [x] Decoder build scripts (Windows + Linux)
+- [x] AMV wind-barb canvas overlay with click-to-inspect
+- [x] adpupa radiosonde overlay: pipeline (`obsproc.py`/`raob.py`/`dump_obs.f`), profile popup with T/Td-vs-pressure chart
+- [x] gpsipw GPS precipitable-water overlay: pipeline (`gpsipw.py`), mm pill markers
+- [x] GitHub Actions workflows added (`.github/workflows/refresh-data.yml`, `deploy-pages.yml`) + initial git commit
+- [ ] Push to GitHub and enable Pages (needs user's remote)
+
+## Ideas / not requested
+- [ ] Rainfall accumulation layer from SYNOP/IMD (METAR has none)
+- [ ] Wind barbs for model winds over India (AMV feed has a 30E-120E gap)
+- [ ] Visibility overlay
