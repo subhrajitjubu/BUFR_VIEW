@@ -1,0 +1,13 @@
+.git
+.github
+.codegraph
+.gitignore
+dist
+__pycache__
+**/__pycache__
+*.pyc
+*.err
+tests
+data/cache
+pipeline/.build
+pipeline/bin/*.exe
