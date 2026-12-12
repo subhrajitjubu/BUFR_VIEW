@@ -20,6 +20,7 @@ def candidates(pattern, days=(0, 1)):
     rx = re.compile(pattern)
     now = datetime.now(timezone.utc)
     out = []
+    seen = set()
     for offset in days:
         day = (now - timedelta(days=offset)).strftime("%Y%m%d")
         try:
@@ -27,7 +28,14 @@ def candidates(pattern, days=(0, 1)):
         except Exception:
             continue
         for m in rx.finditer(html):
-            out.append((day, m.group(0), int(m.group(1)), (BASE % day) + m.group(0)))
+            name = m.group(0)
+            url = (BASE % day) + name
+            # NOMADS lists each file twice (href and link text); dedupe so a
+            # failed decode does not retry the same file.
+            if url in seen:
+                continue
+            seen.add(url)
+            out.append((day, name, int(m.group(1)), url))
     out.sort(key=lambda c: (c[0], c[2]), reverse=True)
     return out
 

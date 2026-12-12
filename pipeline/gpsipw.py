@@ -170,4 +170,4 @@ def update(log=print, force=False):
 
 
 if __name__ == "__main__":
-    print(update(force=True))
+    update(force=True)

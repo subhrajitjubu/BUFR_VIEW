@@ -22,15 +22,16 @@ let fail = 0;
 function check(name, cond) { console.log((cond ? "PASS" : "FAIL"), name); if (!cond) fail++; }
 
 for (const s of adp.stations) {
-  const pop = raobPopup(s);
+  const pop = raobPopup(s, adp.cycle);
   check(`raob popup ${s.wmo}`, pop.includes("<svg") && pop.includes("<path") && !pop.includes("NaN") && !pop.includes("undefined") && pop.includes(s.name.replace(/&/g,"&amp;")));
+  check(`  GFS cycle ${s.wmo}`, pop.includes("GFS " + adp.cycle + " dump"));
   const rows = (pop.match(/<tr>/g) || []).length;
   check(`  table rows ${s.wmo}: ${rows}`, rows >= 2);
 }
 const delhi = adp.stations.find(s => s.wmo === 42182);
 const chart = soundingChart(delhi.levels);
 console.log("chart path sample:", (chart.match(/<path d="([^"]{0,80})/) || [])[1]);
-console.log("delhi popup table rows:", (raobPopup(delhi).match(/<tr>/g) || []).length);
+console.log("delhi popup table rows:", (raobPopup(delhi, adp.cycle).match(/<tr>/g) || []).length);
 
 for (const s of gps.stations) {
   const pop = gpsPopup(s);
