@@ -44,7 +44,7 @@ Status key: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] adpupa radiosonde overlay: pipeline (`obsproc.py`/`raob.py`/`dump_obs.f`), profile popup with T/Td-vs-pressure chart
 - [x] gpsipw GPS precipitable-water overlay: pipeline (`gpsipw.py`), mm pill markers
 - [x] GitHub Actions workflows added (`.github/workflows/refresh-data.yml`, `deploy-pages.yml`) + initial git commit
-- [ ] Push to GitHub and enable Pages (needs user's remote)
+- [x] Pushed to GitHub (`subhrajitjubu/BUFR_VIEW`); host switched from Pages to Render
 
 ## Phase 6 — Deployment
 - [x] Static build script (`pipeline/build_site.py`) producing `dist/`
@@ -54,7 +54,9 @@ Status key: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] Linux decoder build verified under WSL, output byte-identical to Windows binaries
 - [x] `DEPLOY.md` (Pages / Docker VPS / static host + external refresh)
 - [x] Render Blueprint (`render.yaml`, Docker web service) and Vercel config (`vercel.json`)
-- [ ] Choose a live host, push, and run the first deploy
+- [x] Chosen host: Render Docker web service (Blueprint)
+- [~] Run the first Render deploy (user connects the repo in the Render dashboard)
+- [x] Runtime image includes `libgfortran5`; `ldd` check fails the build if a decoder library is missing
 
 ## Ideas / not requested
 - [ ] Rainfall accumulation layer from SYNOP/IMD (METAR has none)
