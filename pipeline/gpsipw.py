@@ -24,11 +24,15 @@ def decoder_path():
     env = os.environ.get("OBSPROC_DUMP")
     if env and os.path.exists(env):
         return env
-    for name in ("dump_obs.exe", "dump_obs"):
+    names = ("dump_obs.exe",) if os.name == "nt" else ("dump_obs",)
+    for name in names:
         p = os.path.join(ROOT, "pipeline", "bin", name)
         if os.path.exists(p):
             return p
-    raise RuntimeError("obs decoder not found; run pipeline/build_bufr.ps1")
+    raise RuntimeError(
+        "obs decoder not found; run pipeline/build_bufr.ps1 (Windows) "
+        "or pipeline/build_bufr.sh (Linux)"
+    )
 
 
 def run_decoder(path):

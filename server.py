@@ -2,7 +2,8 @@
 radiosondes (adpupa) and GPS precipitable water (gpsipw).
 
 Run:  python server.py          (default http://127.0.0.1:8000/)
-Env:  PORT=8000, METAR_INTERVAL=600, SATWND_INTERVAL=900, OBS_INTERVAL=3600
+Env:  HOST=127.0.0.1 (use 0.0.0.0 in a container), PORT=8000,
+      METAR_INTERVAL=600, SATWND_INTERVAL=900, OBS_INTERVAL=3600
 """
 
 import inspect
@@ -24,6 +25,7 @@ import gpsipw  # noqa: E402
 import raob  # noqa: E402
 import satwnd  # noqa: E402
 
+HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8000"))
 METAR_INTERVAL = int(os.environ.get("METAR_INTERVAL", "600"))
 SATWND_INTERVAL = int(os.environ.get("SATWND_INTERVAL", "900"))
@@ -121,8 +123,8 @@ def main():
     thread.start()
 
     handler = partial(Handler, directory=ROOT)
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), handler)
-    log("serving %s at http://127.0.0.1:%d/" % (ROOT, PORT))
+    server = ThreadingHTTPServer((HOST, PORT), handler)
+    log("serving %s at http://%s:%d/" % (ROOT, HOST, PORT))
     try:
         server.serve_forever()
     except KeyboardInterrupt:

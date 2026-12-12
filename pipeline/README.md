@@ -13,6 +13,7 @@ locally and on GitHub Pages with no code changes.
 | `dump_satwnd.f` | Fortran decoder (NCEPLIBS-bufr) used by `satwnd.py` |
 | `dump_obs.f` | Fortran decoder (`adpupa`/`gpsipw` modes) used by `raob.py` / `gpsipw.py` |
 | `regen_fallback.py` | Refreshes the `FALLBACK_STATIONS` snapshot embedded in `index.html` from `data/metar.json` (for `file://` use) |
+| `build_site.py` | Assembles the static deployable site (`dist/`: `index.html` + `data/`) |
 | `build_bufr.ps1` / `build_bufr.sh` | Build NCEPLIBS-bufr + the decoders (Windows / Linux) |
 | `bin/` | Compiled decoder |
 | `share/bufr-tables/` | Only the master tables this feed uses (WMO 36 + local 0-7-1) |
@@ -34,28 +35,12 @@ python server.py
 feeds (adpupa + gpsipw) hourly in a background thread.
 Status is available at `/status.json`.
 
-## GitHub Actions later
+## Deployment
 
-Run both scripts on a schedule and commit `data/`:
+The live host serves only static files. `pipeline/build_site.py` produces
+`dist/`; the refresh job (where the Fortran decoders run) is separate. See
+[`../DEPLOY.md`](../DEPLOY.md) for GitHub Pages, Docker and static-host recipes.
 
-```yaml
-on:
-  schedule: [{ cron: "*/10 * * * *" }]
-jobs:
-  refresh:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y gfortran cmake
-      - run: bash pipeline/build_bufr.sh
-      - run: python pipeline/fetch_metar.py && python pipeline/satwnd.py && python pipeline/raob.py && python pipeline/gpsipw.py
-      - run: |
-          git config user.name live-bot
-          git config user.email live-bot@example.com
-          git add data/
-          git commit -m "data: refresh" || true
-          git push
-```
-
-Then deploy the repository root with GitHub Pages. The page fetches `data/*.json`
-same-origin, so no proxy or CORS workaround is needed.
+`.github/workflows/refresh-data.yml` runs the whole chain every 10 minutes on a
+GitHub runner and deploys `dist/` to Pages — the decoders are built inside the
+runner, never on the serving host.

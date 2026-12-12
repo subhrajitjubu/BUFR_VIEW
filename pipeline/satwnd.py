@@ -34,11 +34,15 @@ def decoder_path():
     env = os.environ.get("SATWND_DUMP")
     if env and os.path.exists(env):
         return env
-    for name in ("dump_satwnd.exe", "dump_satwnd"):
+    names = ("dump_satwnd.exe",) if os.name == "nt" else ("dump_satwnd",)
+    for name in names:
         p = os.path.join(ROOT, "pipeline", "bin", name)
         if os.path.exists(p):
             return p
-    raise RuntimeError("satwnd decoder not found; run pipeline/build_bufr.ps1")
+    raise RuntimeError(
+        "satwnd decoder not found; run pipeline/build_bufr.ps1 (Windows) "
+        "or pipeline/build_bufr.sh (Linux)"
+    )
 
 
 def find_latest():

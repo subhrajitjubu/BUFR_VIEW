@@ -46,6 +46,15 @@ Status key: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] GitHub Actions workflows added (`.github/workflows/refresh-data.yml`, `deploy-pages.yml`) + initial git commit
 - [ ] Push to GitHub and enable Pages (needs user's remote)
 
+## Phase 6 — Deployment
+- [x] Static build script (`pipeline/build_site.py`) producing `dist/`
+- [x] Workflows deploy the `dist/` artifact (no data commits every 10 min)
+- [x] Multi-stage Dockerfile + `compose.yaml` (compiler only in the build stage)
+- [x] `HOST` env for container binding; platform-aware decoder lookup
+- [x] Linux decoder build verified under WSL, output byte-identical to Windows binaries
+- [x] `DEPLOY.md` (Pages / Docker VPS / static host + external refresh)
+- [ ] Choose a live host, push, and run the first deploy
+
 ## Ideas / not requested
 - [ ] Rainfall accumulation layer from SYNOP/IMD (METAR has none)
 - [ ] Wind barbs for model winds over India (AMV feed has a 30E-120E gap)

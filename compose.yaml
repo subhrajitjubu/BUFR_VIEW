@@ -1,0 +1,10 @@
+services:
+  dashboard:
+    build: .
+    image: metar-india
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    volumes:
+      # Keeps the latest feeds and the BUFR download cache across restarts.
+      - ./data:/app/data

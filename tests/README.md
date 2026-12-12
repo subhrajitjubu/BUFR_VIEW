@@ -7,6 +7,7 @@ python -m py_compile server.py pipeline/*.py
 node tests/test_wind_chart.js   # sounding chart orientation/skew, wind barb geometry, METAR wind parsing
 node tests/test_raob_chart.js   # skew-T series groups, wind column, value labels, series state
 node tests/test_popup.js        # RAOB + GPS popup HTML for every station in data/*.json
+python pipeline/build_site.py   # static deploy folder (index.html + data/)
 ```
 
 The Node tests extract the relevant functions from `index.html` and run them

@@ -2,6 +2,6 @@ __pycache__/
 *.pyc
 .codegraph/
 pipeline/.build/
-$install/
 data/cache/
+dist/
 *.err
