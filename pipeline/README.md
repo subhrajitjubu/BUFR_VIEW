@@ -1,7 +1,7 @@
 # Live pipeline
 
 Everything the page needs is written to `../data/` as plain JSON, so the same page works
-locally and on GitHub Pages with no code changes.
+locally, in the Docker image and on a static host with no code changes.
 
 | File | Purpose |
 |---|---|
@@ -37,10 +37,11 @@ Status is available at `/status.json`.
 
 ## Deployment
 
-The live host serves only static files. `pipeline/build_site.py` produces
-`dist/`; the refresh job (where the Fortran decoders run) is separate. See
-[`../DEPLOY.md`](../DEPLOY.md) for GitHub Pages, Docker and static-host recipes.
+**Render (configured):** `render.yaml` builds the multi-stage `Dockerfile` and runs
+`python3 server.py`; the container refreshes the feeds itself, so the host needs
+no compiler and no external cron. See [`../DEPLOY.md`](../DEPLOY.md).
 
-`.github/workflows/refresh-data.yml` runs the whole chain every 10 minutes on a
-GitHub runner and deploys `dist/` to Pages — the decoders are built inside the
-runner, never on the serving host.
+**Static hosts:** `pipeline/build_site.py` produces `dist/`, but the refresh job
+(where the Fortran decoders run) must live elsewhere — GitHub Actions, a cron
+machine or another container. `.github/workflows/ci.yml` only verifies the Linux
+decoder build and the static assembly on pushes; it does not deploy.

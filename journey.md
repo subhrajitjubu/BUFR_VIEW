@@ -222,3 +222,13 @@ Hardcoded `INDIA_BOUNDS` (5.5-37.5 N, 66.5-98.5 E) plus 300 px sidebar padding f
 - **`DEPLOY.md`** covers GitHub Pages, Docker/VPS, static-host + external refresh, and the "no compiled binaries anywhere" fallback option.
 - **Render:** `render.yaml` deploys the Dockerfile as a web service (compilers only in the build stage; `server.py` refreshes in-process). Free plan sleeps after ~15 min and has an ephemeral disk.
 - **Vercel:** static-only, since it has no long-running process and Hobby cron is daily. `vercel.json` builds `dist/` for the Git-integration route; the recommended route is GitHub Actions deploying `dist/` with the Vercel CLI (15–30 min cadence to stay under the Hobby deployment cap).
+
+---
+
+## 2026-12-12 — Pushed to GitHub and chose Render
+
+- **Repo:** `main` pushed to `https://github.com/subhrajitjubu/BUFR_VIEW` (existing remote `.dockerignore` merged first; no files overwritten).
+- **Host decision:** Render Docker web service. `render.yaml` builds the multi-stage Dockerfile and runs `server.py`, so the refresh loop and the decoders stay on one platform.
+- **Runtime bug found before the first deploy:** the decoders dynamically link `libgfortran.so.5`, but the runtime stage installed only `python3`. Render would have built the image and crashed on the first refresh. Added `libgfortran5` and an `ldd` check that fails the image build if either decoder has a missing library.
+- **Pages removed:** the every-10-minute `refresh-data.yml` and `deploy-pages.yml` were replaced by `.github/workflows/ci.yml`, which builds the decoders, runs the Python/Node tests and assembles `dist/` on pushes (no scheduled deploy). This avoids a Pages workflow failing every 10 minutes on a hosting target that is no longer used.
+- **Docs:** `DEPLOY.md`, `pipeline/README.md` and `track.md` now name Render as the configured host and explain the libgfortran dependency.

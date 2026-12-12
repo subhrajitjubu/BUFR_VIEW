@@ -1,0 +1,48 @@
+name: CI
+
+# Render builds the Dockerfile itself. This job proves the Linux decoder build and
+# the static site still assemble, so a broken image is caught before a push lands.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y build-essential gfortran cmake
+
+      - name: Build BUFR decoders
+        run: bash pipeline/build_bufr.sh
+
+      - name: Check decoder libraries
+        run: |
+          for bin in dump_obs dump_satwnd; do
+            if ldd "pipeline/bin/$bin" | grep -q "not found"; then
+              echo "missing shared library for $bin"
+              ldd "pipeline/bin/$bin"
+              exit 1
+            fi
+          done
+
+      - name: Python syntax
+        run: python3 -m py_compile server.py pipeline/*.py
+
+      - name: Frontend tests
+        run: |
+          node tests/test_wind_chart.js
+          node tests/test_raob_chart.js
+          node tests/test_popup.js
+
+      - name: Assemble static site
+        run: python3 pipeline/build_site.py

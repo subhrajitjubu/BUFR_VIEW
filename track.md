@@ -43,7 +43,7 @@ Status key: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] AMV wind-barb canvas overlay with click-to-inspect
 - [x] adpupa radiosonde overlay: pipeline (`obsproc.py`/`raob.py`/`dump_obs.f`), profile popup with T/Td-vs-pressure chart
 - [x] gpsipw GPS precipitable-water overlay: pipeline (`gpsipw.py`), mm pill markers
-- [x] GitHub Actions workflows added (`.github/workflows/refresh-data.yml`, `deploy-pages.yml`) + initial git commit
+- [x] GitHub Actions CI (`ci.yml`: builds decoders, runs tests, assembles `dist/`) + initial git commit
 - [x] Pushed to GitHub (`subhrajitjubu/BUFR_VIEW`); host switched from Pages to Render
 
 ## Phase 6 — Deployment
@@ -57,6 +57,7 @@ Status key: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] Chosen host: Render Docker web service (Blueprint)
 - [~] Run the first Render deploy (user connects the repo in the Render dashboard)
 - [x] Runtime image includes `libgfortran5`; `ldd` check fails the build if a decoder library is missing
+- [x] Pages workflows replaced by push-only `ci.yml` (no scheduled deploy)
 
 ## Ideas / not requested
 - [ ] Rainfall accumulation layer from SYNOP/IMD (METAR has none)

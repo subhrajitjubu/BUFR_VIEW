@@ -23,7 +23,7 @@ python -m http.server -d dist 8002   # static preview, no refresh
 |---|---|---|---|
 | **Render — Docker web service** | `server.py`, which also serves the files | build stage only | in-process loop |
 | **VPS — Docker** | same as Render | build stage only | in-process loop |
-| **GitHub Pages** | static files | never | Actions workflow (already wired) |
+| **GitHub Pages** | static files | never | external: a Pages workflow (not configured here) |
 | **Vercel** | static files | never | external: Actions deploying `dist/`, or data commits |
 | **nginx / S3 / any static host** | static files | never | external: Actions or cron + `rsync` |
 
@@ -33,40 +33,28 @@ the decoders link against; the image checks for it during the build). Vercel
 cannot run the refresh loop or the decoders, so it needs a separate worker
 (GitHub Actions is enough).
 
-## Option A — GitHub Pages (no server to run)
+**Configured in this repository: Render.** `.github/workflows/ci.yml` only
+verifies the Linux decoder build and the static assembly on pushes; there is no
+scheduled deploy.
 
-`.github/workflows/refresh-data.yml` runs every 10 minutes on a GitHub runner:
-it builds the decoders (Fortran lives only there), refreshes the feeds,
-regenerates the embedded fallback, assembles `dist/`, and deploys that artifact
-to Pages. `.github/workflows/deploy-pages.yml` does the same assembly and deploy
-on every push to `main` (using the committed data).
+## Option A — GitHub Pages (optional, not configured)
 
-1. Create a GitHub repository and push this one:
-   ```powershell
-   git remote add origin https://github.com/<you>/<repo>.git
-   git push -u origin main
-   ```
-2. Repository **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Run **Actions → Refresh data and deploy → Run workflow** once.
-
-Notes:
-
-- No data commits: the refreshed files go straight into the Pages artifact, so
-  the repository does not grow by ~2 MB every 10 minutes.
-- Pages allows about 10 deployments per hour; the 10-minute schedule uses 6.
-- Scheduled workflows in public repositories are disabled after roughly 60 days
-  of repository inactivity. If updates stop after a long pause, run the workflow
-  manually once (or push any commit) to re-enable the schedule.
-- Pages caches assets for up to ~10 minutes; the page requests feeds with
-  `cache: "no-store"` and refreshes every 5 minutes, so that is the effective
-  staleness bound.
+Pages was the original target, but the repository now deploys to Render and the
+scheduled Pages workflows were removed. Pages is still a valid static-only
+target; you would need to add a workflow that builds the decoders, refreshes the
+feeds, assembles `dist/`, and deploys that artifact (the refresh commands are in
+Option E). Constraints that remain: about 10 deployments per hour, scheduled
+workflows disabled after roughly 60 days of repository inactivity, and assets
+cached for up to ~10 minutes. The page requests feeds with `cache: "no-store"`
+and refreshes every 5 minutes, so that is the effective staleness bound.
 
 ## Option B — Render (Docker web service)
 
-`render.yaml` is a Render Blueprint for this repository. In Render:
-**New → Blueprint → connect the GitHub repo**. Render reads `render.yaml`, builds
-the Dockerfile (compilers only in the build stage) and starts `server.py`, which
-refreshes the feeds on startup and every 10/15/60 minutes after that.
+`render.yaml` is a Render Blueprint for this repository
+(`subhrajitjubu/BUFR_VIEW`). In Render: **New → Blueprint → connect the GitHub
+repo**. Render reads `render.yaml`, builds the Dockerfile (compilers only in the
+build stage) and starts `server.py`, which refreshes the feeds on startup and
+every 10/15/60 minutes after that.
 
 - The service listens on Render's `PORT` (the app already reads it) and on
   `0.0.0.0` (`HOST` is set in the blueprint).
