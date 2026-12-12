@@ -1,0 +1,17 @@
+# Render Blueprint: builds the Dockerfile (compilers live only in the build
+# stage) and runs server.py, which refreshes the feeds itself.
+#
+# Free plan: filesystem is ephemeral and the service sleeps after ~15 min idle,
+# so the first request after a pause can take ~1 min while it wakes and
+# refreshes. Add a paid disk mounted at /app/data for persistence.
+services:
+  - type: web
+    name: metar-india
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /status.json
+    autoDeploy: true
+    envVars:
+      - key: HOST
+        value: 0.0.0.0

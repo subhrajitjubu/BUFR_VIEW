@@ -53,6 +53,7 @@ Status key: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] `HOST` env for container binding; platform-aware decoder lookup
 - [x] Linux decoder build verified under WSL, output byte-identical to Windows binaries
 - [x] `DEPLOY.md` (Pages / Docker VPS / static host + external refresh)
+- [x] Render Blueprint (`render.yaml`, Docker web service) and Vercel config (`vercel.json`)
 - [ ] Choose a live host, push, and run the first deploy
 
 ## Ideas / not requested
