@@ -6,9 +6,8 @@ name: Keep Render awake
 # aircft and SIGMETs. This workflow commits nothing.
 #
 # Set the real service URL as a repository variable named RENDER_URL
-# (Settings -> Secrets and variables -> Actions -> Variables tab).
-# https://metar-india.onrender.com currently answers 404 for /status.json,
-# so check the URL in the Render dashboard before relying on this.
+# (Settings -> Secrets and variables -> Actions -> Variables tab); the
+# default below is the current deployment.
 #
 # Caveats:
 # - GitHub disables scheduled workflows after 60 days without repository
@@ -34,7 +33,7 @@ jobs:
     steps:
       - name: Ping the service
         env:
-          URL: ${{ vars.RENDER_URL || 'https://metar-india.onrender.com' }}
+          URL: ${{ vars.RENDER_URL || 'https://bufr-view.onrender.com' }}
         run: |
           code=$(curl -sS -o /tmp/body -w "%{http_code}" \
                     --max-time 120 --retry 2 --retry-delay 5 \

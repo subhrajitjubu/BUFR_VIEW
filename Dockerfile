@@ -21,7 +21,8 @@ ENV DEBIAN_FRONTEND=noninteractive \
     HOST=0.0.0.0 \
     PORT=8000
 
-RUN apt-get update && apt-get install -y --no-install-recommends python3 libgfortran5 \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        python3 libgfortran5 ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
