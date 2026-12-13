@@ -4,13 +4,14 @@ name: CI
 # the static site still assemble, so a broken image is caught before a push lands.
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-  workflow_dispatch:
+  schedule:
+    # every 6 hours. The archive publishes 00Z / 06Z / 12Z / 18Z with a few
+    # hours of lag, so each tick picks up whatever run is newest at that moment
+    - cron: '0 */6 * * *'
+  workflow_dispatch:  # Allows manual triggering
 
 permissions:
-  contents: read
+  contents: write   # needed to push the generated JSON back to the repo
 
 jobs:
   build:
