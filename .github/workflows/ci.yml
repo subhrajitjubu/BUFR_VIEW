@@ -44,6 +44,8 @@ jobs:
           node tests/test_wind_chart.js
           node tests/test_raob_chart.js
           node tests/test_popup.js
+          node tests/test_vis_sigmet.js
+          node tests/test_aircraft.js
 
       - name: Assemble static site
         run: python3 pipeline/build_site.py

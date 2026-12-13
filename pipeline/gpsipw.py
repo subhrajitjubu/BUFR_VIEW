@@ -85,11 +85,18 @@ def sites(rows):
             continue
         hour = (row.get("hour") or "").strip().zfill(2)
         minu = (row.get("minu") or "").strip().zfill(2)
+        year = num(row.get("year"))
+        mnth = num(row.get("mnth"))
+        days = num(row.get("days"))
         when = (
-            num(row.get("days")) or 0,
+            days or 0,
             num(row.get("hour")) or 0,
             num(row.get("minu")) or 0,
         )
+        stamp = "%s:%s UTC" % (hour, minu)
+        if None not in (year, mnth, days):
+            # Include the date: a bare "06:00 UTC" reads like yesterday's data.
+            stamp = "%04d-%02d-%02d %s" % (int(year), int(mnth), int(days), stamp)
         cur = by_name.get(name)
         if cur is not None and cur[0] >= when:
             continue
@@ -100,7 +107,7 @@ def sites(rows):
                 "lat": round(lat, 3),
                 "lon": round(lon, 3),
                 "pw_mm": round(pw, 1),
-                "time": "%s:%s UTC" % (hour, minu),
+                "time": stamp,
             },
         )
     return [by_name[name][1] for name in sorted(by_name)]
